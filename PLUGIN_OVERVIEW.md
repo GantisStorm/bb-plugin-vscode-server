@@ -6,8 +6,9 @@ is working on, in the editor you already know, without leaving the app.
 
 ## How it works
 
-- **One panel per thread.** In any thread, open the right panel, choose **Open new tab**, then
-  **VS Code**. Reopening focuses the panel you already have instead of stacking another one.
+- **An icon tab beside the thread.** The side-panel strip carries a VS Code icon; one click opens
+  the editor at that thread's workspace, and clicking it again focuses the same tab instead of
+  stacking another one.
 - **It opens where the thread works.** The panel loads the server at the thread environment's
   workspace folder. A thread with no environment opens at its BB thread-storage folder instead.
 - **It follows your setting.** The panel re-reads its configuration when it opens; after changing the
