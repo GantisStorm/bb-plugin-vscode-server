@@ -142,27 +142,21 @@ function ThreadVsCodeServerPanel({ threadId }: { threadId: string }) {
   return <VsCodeServerContent threadId={threadId} />;
 }
 
-function NewThreadVsCodeServerPanel() {
-  return <VsCodeServerContent threadId={null} />;
-}
-
 export default definePluginApp((app) => {
-  app.slots.threadPanelAction({
+  app.slots.experimental_tab({
+    context: { kind: "thread" },
+    availability: "action",
     id: "vscode-server",
     title: "VS Code",
+    icon: "vscode-server/code",
     component: ThreadVsCodeServerPanel,
     layout: "flush",
-    run: ({ openPanel, threadId }) => {
-      openPanel({ title: "VS Code", params: { threadId } });
-    },
-  });
-  app.slots.experimental_newThreadPanelAction({
-    id: "vscode-server",
-    title: "VS Code",
-    component: NewThreadVsCodeServerPanel,
-    layout: "flush",
-    run: ({ openPanel }) => {
-      openPanel({ title: "VS Code", params: { source: "new-thread" } });
+    run: ({ threadId, experimental_panel }) => {
+      experimental_panel.openTab({
+        tab: { id: "vscode-server", context: { kind: "thread" }, availability: "action" },
+        params: { threadId },
+        title: "VS Code",
+      });
     },
   });
 });
