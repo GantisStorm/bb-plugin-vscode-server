@@ -143,20 +143,14 @@ function ThreadVsCodeServerPanel({ threadId }: { threadId: string }) {
 }
 
 export default definePluginApp((app) => {
+  // Fixed, like Grok Bot Panel: one non-closable destination shown as an icon tab.
   app.slots.experimental_tab({
     context: { kind: "thread" },
-    availability: "action",
+    availability: "fixed",
     id: "vscode-server",
     title: "VS Code",
     icon: "vscode-server/code",
     component: ThreadVsCodeServerPanel,
     layout: "flush",
-    run: ({ threadId, experimental_panel }) => {
-      experimental_panel.openTab({
-        tab: { id: "vscode-server", context: { kind: "thread" }, availability: "action" },
-        params: { threadId },
-        title: "VS Code",
-      });
-    },
   });
 });
