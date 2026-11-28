@@ -229,11 +229,15 @@ export default async function plugin(bb: BbPluginApi) {
   const importProfile = async (url: string): Promise<ProfileImportStatus> => {
     const profile = await getProfile();
     const importKey = `${url}\n${profile.sourceUserDataDirectory}\n${profile.sourceExtensionsDirectory}\n${profile.targetUserDataDirectory}\n${profile.targetExtensionsDirectory}`;
+    // A repeated import of the same profile is a multi-hundred-megabyte copy; once is enough.
+    const done = await bb.storage.kv.get<{ key: string }>("profile-import-key");
+    if (done?.key === importKey) return (await bb.storage.kv.get<ProfileImportStatus>("profile-import")) ?? profile;
     if (activeImport !== null && activeImportKey === importKey) return activeImport;
 
     activeImportKey = importKey;
     activeImport = importLocalProfile(url, profile).then(async (result) => {
       await bb.storage.kv.set("profile-import", result);
+      if (result.importedAt !== null) await bb.storage.kv.set("profile-import-key", { key: importKey });
       return result;
     });
     try {
@@ -297,7 +301,9 @@ export default async function plugin(bb: BbPluginApi) {
     vscode_server_url: ({ threadId }) => getResponse(threadId),
     discover_vscode_server_url: async ({ threadId }) => {
       const url = await captureLocalServer();
-      if (url !== null) await importProfile(url);
+      // The profile copy can run for minutes on a large extensions directory; answer now,
+      // import in the background, and let the next read pick up the status.
+      if (url !== null) void importProfile(url);
       return getResponse(threadId);
     },
   });

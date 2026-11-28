@@ -163,18 +163,20 @@ describe("VS Code Server configuration", () => {
           targetExtensionsDirectory: expect.stringMatching(/\.local\/share\/code-server\/extensions$/),
         },
       });
-      // The point of restoring the paths first: the import that follows has to
-      // use the restored directories, not the empty ones the settings held.
-      expect(copiedProfilePaths).toEqual([
-        {
-          source: expect.stringMatching(/Code\/User$/),
-          destination: expect.stringMatching(/\.local\/share\/code-server\/User$/),
-        },
-        {
-          source: expect.stringMatching(/\.vscode\/extensions$/),
-          destination: expect.stringMatching(/\.local\/share\/code-server\/extensions$/),
-        },
-      ]);
+      // The copy runs in the background now, so the answer arrives first and the
+      // import has to use the restored directories, not the empty ones settings held.
+      await vi.waitFor(() =>
+        expect(copiedProfilePaths).toEqual([
+          {
+            source: expect.stringMatching(/Code\/User$/),
+            destination: expect.stringMatching(/\.local\/share\/code-server\/User$/),
+          },
+          {
+            source: expect.stringMatching(/\.vscode\/extensions$/),
+            destination: expect.stringMatching(/\.local\/share\/code-server\/extensions$/),
+          },
+        ]),
+      );
     } finally {
       vi.unstubAllGlobals();
     }
